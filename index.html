@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AI Test Case Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root { --bg:#0b1020; --panel:#141a33; --txt:#e7ecff; --muted:#8892c2; --accent:#6c8cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:24px 32px; border-bottom:1px solid #222a52; }
+  h1 { margin:0; font-size:22px; }
+  p.sub { margin:4px 0 0; color:var(--muted); font-size:14px; }
+  main { display:grid; grid-template-columns: 1fr 1fr; gap:16px; padding:24px; }
+  .panel { background:var(--panel); border:1px solid #222a52; border-radius:12px; padding:16px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  textarea, input, select { width:100%; background:#0d1330; color:var(--txt); border:1px solid #2a3568; border-radius:8px; padding:10px; font-family: ui-monospace, monospace; font-size:13px; }
+  textarea { min-height:110px; resize:vertical; }
+  button { background:var(--accent); color:white; border:0; padding:12px 18px; border-radius:8px; font-weight:600; cursor:pointer; margin-top:12px; }
+  button:disabled { opacity:.5; cursor:wait; }
+  pre { white-space:pre-wrap; word-wrap:break-word; font-size:13px; line-height:1.5; max-height:80vh; overflow:auto; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media(max-width:900px){ main{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 AI Test Case Generation Agent</h1>
+  <p class="sub">Paste requirements, API specs, or frontend flows — get unit, integration & edge-case tests.</p>
+</header>
+<main>
+  <section class="panel">
+    <label>Product Requirements</label>
+    <textarea id="requirements" placeholder="e.g. Users can sign up with email + password. Password must be 8+ chars..."></textarea>
+
+    <label>Backend API Spec (OpenAPI / endpoint description)</label>
+    <textarea id="apiSpec" placeholder="POST /api/login { email, password } -> 200 { token } | 401"></textarea>
+
+    <label>Frontend Flow</label>
+    <textarea id="frontendFlow" placeholder="Login page -> submit -> redirect to /dashboard"></textarea>
+
+    <div class="row">
+      <div>
+        <label>Test Type</label>
+        <select id="testType">
+          <option>unit, integration, and edge-case</option>
+          <option>unit</option>
+          <option>integration</option>
+          <option>end-to-end</option>
+        </select>
+      </div>
+      <div>
+        <label>Language / Framework</label>
+        <select id="language">
+          <option>JavaScript (Jest)</option>
+          <option>TypeScript (Jest)</option>
+          <option>Python (Pytest)</option>
+          <option>Java (JUnit)</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="go">Generate Test Cases</button>
+  </section>
+
+  <section class="panel">
+    <label>Generated Output</label>
+    <pre id="output">Output will appear here...</pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$('go').onclick = async () => {
+  const btn = $('go'); const out = $('output');
+  btn.disabled = true; out.textContent = '⏳ Generating... (10–30s)';
+  try {
+    const r = await fetch('/api/generate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        requirements: $('requirements').value,
+        apiSpec: $('apiSpec').value,
+        frontendFlow: $('frontendFlow').value,
+        testType: $('testType').value,
+        language: $('language').value,
+      })
+    });
+    const j = await r.json();
+    out.textContent = j.ok ? j.output + '\n\n💾 Saved as: ' + j.savedAs : ('❌ ' + j.error);
+  } catch(e) { out.textContent = '❌ ' + e.message; }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>

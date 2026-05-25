@@ -1,0 +1,18 @@
+REQUIREMENTS:
+- Users log in with email and password.
+- Password must be at least 8 characters.
+- After 5 failed attempts, lock the account for 15 minutes.
+- Successful login returns a JWT valid for 24 hours.
+
+API SPEC:
+POST /api/login
+  body: { email: string, password: string }
+  responses:
+    200 { token: string, user: { id, email } }
+    401 { error: "Invalid credentials" }
+    423 { error: "Account locked" }
+
+FRONTEND FLOW:
+/login page -> user enters email + password -> submit ->
+  on success: redirect to /dashboard
+  on failure: show inline error, increment attempt counter

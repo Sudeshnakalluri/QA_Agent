@@ -1,0 +1,8 @@
+node_modules/
+.env
+generated-tests/*.txt
+generated-tests/*.json
+generated-tests/*.md
+!generated-tests/.gitkeep
+.DS_Store
+*.log
